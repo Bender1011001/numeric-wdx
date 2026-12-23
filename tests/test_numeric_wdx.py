@@ -48,6 +48,20 @@ class NumericWDXTests(unittest.TestCase):
         self.convert("from-csv", EXAMPLES / "parabola.csv", "copy.wdx", "--like", "reference.wdx", "--header")
         self.assertEqual((self.work / "copy.wdx").read_bytes(), sample)
 
+    def test_interchange_keeps_binary64_bits_and_integer_types(self):
+        # Comparing values with == would miss a lost negative zero or a 1.0 stored as 1.
+        rows = [[0, -0.0], [1, 1.0], [2, 5e-324], [3, sys.float_info.max],
+                [(1 << 63) - 1, 1.0000000000000002]]
+        original = dumps(rows)
+        (self.work / "limits.wdx").write_bytes(original)
+        for kind in ("csv", "json"):
+            with self.subTest(kind=kind):
+                data = "values." + kind
+                output = "rebuilt-" + kind + ".wdx"
+                self.convert("to-" + kind, "limits.wdx", data)
+                self.convert("from-" + kind, data, output)
+                self.assertEqual((self.work / output).read_bytes(), original)
+
     def test_nested_table_selection(self):
         tables = [[[[1, 2], [3, 4]], [[5, 6], [7, 8]]]]
         (self.work / "tables.json").write_text(json.dumps(tables), encoding="ascii")

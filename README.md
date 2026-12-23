@@ -2,9 +2,11 @@
 
 Convert numeric Wolfram Data Exchange files to JSON or CSV, edit the values, and write them back to WDX. The Python converter uses the standard library. JSON preserves nested lists and integer and floating-point values. CSV works with rectangular numeric tables.
 
+The [Wolfram-generated sample](examples/parabola.wdx) can be rebuilt byte for byte from [five rows of CSV](examples/parabola.csv). The example and Python tests run without a Wolfram installation.
+
 ## Try the converter
 
-Run these commands with Python 3.10 or later from the extracted release or repository root.
+Run these commands with Python 3.10 or later from the [extracted release](https://github.com/Bender1011001/numeric-wdx/releases/tag/v0.1.0) or repository root.
 
 ~~~sh
 mkdir out
@@ -37,7 +39,7 @@ data = dumps([[1, 0.25], [2, -0.5]])
 assert loads(data, max_items=100) == [[1, 0.25], [2, -0.5]]
 ~~~
 
-## Verify the release
+## Check the converter
 
 Run the regression suite with Python alone.
 
@@ -45,7 +47,7 @@ Run the regression suite with Python alone.
 python -m unittest discover -s tests -v
 ~~~
 
-It checks all four CLI commands against the native-generated example, both header variants, nested table selection, integer and length boundaries, and rejection of a stale digest.
+It checks all four CLI commands against the native-generated example, both header variants, nested table selection, integer and length boundaries, and rejection of a stale digest. On the current branch it also checks byte equality after CSV and JSON round trips with negative zero, the smallest positive binary64 value and an integer at the 64-bit signed limit.
 
 For a native comparison, `check_wdx_numeric.py` invokes a locally installed, licensed `wolframscript` and uses the two lid-driven cavity example files supplied with Wolfram's PDEModels component. Run it with `wolframscript` on your path.
 
